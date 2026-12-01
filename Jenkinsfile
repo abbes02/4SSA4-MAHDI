@@ -46,6 +46,33 @@ stage('SonarQube Analysis') {
         }
     }
 }
+
+stage('Nexus Publish') {
+    steps {
+        dir('backend') {
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'nexus-credentials',
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASSWORD'
+                )
+            ]) {
+                sh '''
+                    mvn -B -s ../maven-settings.xml \
+                    org.apache.maven.plugins:maven-deploy-plugin:3.1.3:deploy-file \
+                    -DgroupId=tn.esprit \
+                    -DartifactId=backend \
+                    -Dversion=1.0.0-${BUILD_NUMBER} \
+                    -Dpackaging=jar \
+                    -Dfile=target/backend-1.0.0.jar \
+                    -DrepositoryId=nexus \
+                    -Durl=http://localhost:8082/repository/maven-releases/
+                '''
+            }
+        }
+    }
+}
+
         stage('Docker Build') {
             steps {
                 dir('backend') {
