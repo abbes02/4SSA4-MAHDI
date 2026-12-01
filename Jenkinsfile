@@ -33,7 +33,19 @@ pipeline {
                 }
             }
         }
-
+stage('SonarQube Analysis') {
+    steps {
+        dir('backend') {
+            withSonarQubeEnv('SonarQube') {
+                sh '''
+                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                    -Dsonar.projectKey=4SSA4-MAHDI \
+                    -Dsonar.projectName=4SSA4-MAHDI
+                '''
+            }
+        }
+    }
+}
         stage('Docker Build') {
             steps {
                 dir('backend') {
