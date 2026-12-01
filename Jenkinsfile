@@ -52,6 +52,22 @@ stage('SonarQube Analysis') {
                     sh 'docker build -t $DOCKER_IMAGE:$IMAGE_TAG .'
                 }
             }
+
+stage('SonarQube Analysis') {
+    steps {
+        dir('backend') {
+            withSonarQubeEnv('SonarQube') {
+                sh '''
+                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+                    -Dsonar.projectKey=4SSA4-MAHDI \
+                    -Dsonar.projectName=4SSA4-MAHDI \
+                    -Dsonar.qualitygate.wait=true \
+                    -Dsonar.qualitygate.timeout=300
+                '''
+            }
+        }
+    }
+}
         }
 
         stage('Docker Push') {
